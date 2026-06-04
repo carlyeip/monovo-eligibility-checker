@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monovo — Program Eligibility Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:     #0B2E4A;
+    --navy-mid: #0E3D5E;
+    --teal:     #1A9EAA;
+    --teal-lt:  #22B8C6;
+    --teal-dim: #E6F6F8;
+    --green:    #2DBD8F;
+    --green-lt: #E6FAF3;
+    --amber:    #F59E0B;
+    --red:      #E53E3E;
+    --red-lt:   #FFF0F0;
+    --body-bg:  #F5F8FA;
+    --white:    #FFFFFF;
+    --text:     #0B2E4A;
+    --text-mid: #3D5872;
+    --text-dim: #7A93A8;
+    --border:   #D4E3EC;
+    --shadow:   0 2px 16px rgba(11,46,74,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--body-bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .nav-logo img { height: 32px; display: block; }
+
+  .nav-badge {
+    background: var(--teal-dim);
+    color: var(--teal);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #0E4A60 100%);
+    padding: 52px 40px 48px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(26,158,170,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 20%;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45,189,143,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-inner { max-width: 780px; position: relative; z-index: 1; }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(26,158,170,0.18);
+    border: 1px solid rgba(26,158,170,0.35);
+    color: #6EE2EC;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: #6EE2EC;
+    border-radius: 50%;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 span { color: var(--teal-lt); }
+
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.72);
+    line-height: 1.65;
+    max-width: 580px;
+  }
+
+  /* ── MAIN ── */
+  .main { max-width: 1080px; margin: 0 auto; padding: 36px 24px 60px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .card-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+  }
+
+  /* ── INPUTS ── */
+  .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 680px) { .input-grid { grid-template-columns: 1fr; } }
+
+  .field label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .field label .hint {
+    font-weight: 400;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  .field-icon {
+    width: 22px; height: 22px;
+    background: var(--teal-dim);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  textarea {
+    width: 100%;
+    height: 120px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    background: #FAFCFD;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(26,158,170,0.12);
+    background: white;
+  }
+
+  textarea::placeholder { color: var(--text-dim); font-size: 13px; }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 12px; margin-top: 24px; align-items: center; }
+
+  .btn-primary {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 13px 30px;
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(26,158,170,0.3);
+  }
+
+  .btn-primary:hover { background: #178A95; box-shadow: 0 6px 16px rgba(26,158,170,0.38); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-mid);
+    border: 1.5px solid var(--border);
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ── RESULTS ── */
+  #results { display: none; }
+
+  /* Tags */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 20px;
+  }
+
+  .tag-dx { background: #EEF3FB; color: #2557C7; border: 1px solid #C8D8F5; }
+  .tag-rx { background: var(--green-lt); color: #1A7A5E; border: 1px solid #B3EDD9; }
+
+  /* Summary strip */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 600px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-card .num {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-card .lbl {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+
+  .num-teal   { color: var(--teal); }
+  .num-green  { color: var(--green); }
+  .num-navy   { color: var(--navy); }
+  .num-amber  { color: var(--amber); }
+
+  /* Section header */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .section-header h3 {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-mid);
+  }
+
+  .section-header .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── DEVICES ── */
+  .devices-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 620px) { .devices-grid { grid-template-columns: 1fr; } }
+
+  .device-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    opacity: 0.42;
+    transition: all 0.2s;
+  }
+
+  .device-card.on { opacity: 1; }
+  .device-card.on::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--green); border-radius: 14px 14px 0 0; }
+  .device-card.on.pri::before { background: var(--red); }
+  .device-card.on.hi::before  { background: var(--amber); }
+
+  .device-emoji {
+    font-size: 22px;
+    width: 42px; height: 42px;
+    background: var(--body-bg);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .device-card.on       .device-emoji { background: var(--green-lt); }
+  .device-card.on.pri   .device-emoji { background: var(--red-lt); }
+  .device-card.on.hi    .device-emoji { background: #FFF7E6; }
+
+  .device-name { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+
+  .device-pri-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .badge-not   { background: #F0F4F7; color: var(--text-dim); }
+  .badge-med   { background: var(--green-lt); color: #1A7A5E; }
+  .badge-high  { background: #FFF7E6; color: #92600A; }
+  .badge-urg   { background: var(--red-lt); color: #B91C1C; }
+
+  .device-triggers { list-style: none; }
+  .device-triggers li {
+    font-size: 12px;
+    color: var(--text-mid);
+    padding: 2px 0 2px 14px;
+    position: relative;
+  }
+  .device-triggers li::before { content: '›'; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+  .device-timing { font-size: 11px; color: var(--text-dim); margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+
+  /* ── PROGRAMS ── */
+  .programs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 780px) { .programs-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px)  { .programs-grid { grid-template-columns: 1fr; } }
+
+  .program-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    opacity: 0.42;
+    transition: opacity 0.2s;
+  }
+
+  .program-card.on { opacity: 1; border-color: rgba(26,158,170,0.3); }
+  .program-card.on.bh { border-color: rgba(124,58,237,0.25); }
+
+  .prog-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .pb-rpm  { background: #DBEAFE; color: #1E3A8A; }
+  .pb-rtm  { background: var(--green-lt); color: #145239; }
+  .pb-ccm  { background: #E9E5FC; color: #3B2A8A; }
+  .pb-pcm  { background: #FCE7F3; color: #831843; }
+  .pb-cccm { background: #FEF3C7; color: #78350F; }
+  .pb-cocm { background: #F3E8FF; color: #4C1D95; }
+
+  .prog-name { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+  .prog-cpt  { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
+  .prog-desc { font-size: 12px; color: var(--text-mid); line-height: 1.5; margin-bottom: 10px; }
+
+  .prog-reasons { list-style: none; }
+  .prog-reasons li { font-size: 12px; color: var(--text-mid); padding: 2px 0 2px 14px; position: relative; }
+  .prog-reasons li::before { content: '✓'; position: absolute; left: 0; color: var(--teal); font-size: 10px; font-weight: 700; top: 3px; }
+  .program-card:not(.on) .prog-reasons li::before { content: '○'; color: var(--border); }
+
+  /* ── RTM ── */
+  .rtm-section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+  }
+
+  .rtm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+  .chip {
+    background: var(--teal-dim);
+    border: 1px solid rgba(26,158,170,0.2);
+    color: #0E5C66;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .chip.urgent {
+    background: var(--red-lt);
+    border-color: rgba(229,62,62,0.2);
+    color: #991B1B;
+  }
+
+  /* ── NO MATCH ── */
+  .no-match {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 48px 32px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .no-match .icon { font-size: 36px; margin-bottom: 14px; }
+  .no-match h3 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .no-match p  { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+
+  /* ── DISCLAIMER ── */
+  .disclaimer {
+    background: #FFFBEB;
+    border: 1px solid #FCD34D;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    color: #78350F;
+    line-height: 1.6;
+    margin-top: 24px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  footer img { height: 24px; opacity: 0.9; }
+
+  footer p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 400;
+  }
+
+  .footer-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.07);
+    border-radius: 6px;
+    padding: 4px 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <img src="https://cdn.prod.website-files.com/633392722420cb2b70d122aa/6699a198d558b389f1efe4e7_Monovo%20Logo1.svg"
+         alt="Monovo"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+    <span style="display:none; font-weight:800; font-size:20px; color:#0B2E4A; letter-spacing:-0.5px;">Monovo</span>
+  </div>
+  <span class="nav-badge">Internal Staff Tool</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Program Eligibility Checker</div>
+    <h1>Identify the right <span>programs &amp; devices</span><br>for each patient</h1>
+    <p>Enter non-patient-specific diagnoses and medications below. The tool will identify which Monovo programs are eligible and which devices should be recommended — based on your training materials.</p>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <div class="card-title">Patient Profile</div>
+    <div class="card-sub">Separate multiple items with commas or new lines. ICD-10 codes, plain text, and abbreviations are all supported.</div>
+
+    <div class="input-grid">
+      <div class="field">
+        <label>
+          <span class="field-icon">🩺</span>
+          Diagnoses / Problems
+          <span class="hint">ICD-10 or plain text</span>
+        </label>
+        <textarea id="diagnoses" placeholder="e.g. Hypertension, Type 2 Diabetes, Heart Failure&#10;or: I10, E11.9, I50.9, N18.3&#10;or: HTN, COPD, OSA, CKD Stage 3, depression"></textarea>
+      </div>
+      <div class="field">
+        <label>
+          <span class="field-icon">💊</span>
+          Medications
+          <span class="hint">Generic or brand names</span>
+        </label>
+        <textarea id="medications" placeholder="e.g. lisinopril, metformin, furosemide&#10;or: Ozempic, Eliquis, metoprolol tartrate&#10;or: albuterol inhaler, Advair, insulin glargine"></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="checkEligibility()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Check Eligibility
+      </button>
+      <button class="btn-secondary" onclick="clearAll()">Clear</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results"></div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <img src="https://cdn.prod.website-files.com/633392722420cb2b70d122aa/657cdb25ab675d17c220ada9_Logo_Logotype_white.png"
+       alt="Monovo"
+       onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+  <span style="display:none; font-weight:700; font-size:16px; color:rgba(255,255,255,0.7);">Monovo</span>
+  <p>© 2025 Monovo. For internal use only — not for patient distribution.</p>
+  <span class="footer-badge">v2.0</span>
+</footer>
+
+<script>
+// ─────────────────────────────────────────────
+// KNOWLEDGE BASE
+// ─────────────────────────────────────────────
+
+const diagnosisRules = [
+  { keywords: ['hypertension','htn','high blood pressure','i10','elevated bp','resistant hypertension','hypertensive'], label: 'Hypertension', icd10: 'I10', devices: { bp_cuff: 'URGENT' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Antihypertensive medication taken Y/N','Daily weight log','Sodium restriction adherence','Symptom-free confirmation'] },
+  { keywords: ['heart failure','hf','chf','congestive heart failure','i50','hfref','hfpef','systolic heart failure','diastolic heart failure'], label: 'Heart Failure', icd10: 'I50.x', devices: { weight_scale: 'URGENT', bp_cuff: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Daily weight — alert if >2 lbs overnight or >5 lbs/3 days','Fluid restriction compliance','Sodium restriction log','Dyspnea score daily','Medication taken Y/N'] },
+  { keywords: ['atrial fibrillation','afib','a-fib','atrial flutter','i48'], label: 'Atrial Fibrillation / Flutter', icd10: 'I48.x', devices: { bp_cuff: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Anticoagulant taken Y/N — missed dose = stroke risk','Morning + evening BP log'] },
+  { keywords: ['coronary artery disease','cad','ischemic heart disease','i25','angina','coronary disease'], label: 'Coronary Artery Disease', icd10: 'I25.x', devices: { bp_cuff: 'HIGH', weight_scale: 'MEDIUM' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Medication adherence (antiplatelet, statin, beta-blocker)','BP log','Chest pain symptom log'] },
+  { keywords: ['stroke','tia','transient ischemic','i63','z86.73','history of stroke','post-stroke','cerebral infarction'], label: 'Stroke / History of TIA', icd10: 'I63.x / Z86.73', devices: { bp_cuff: 'URGENT' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['BP medication adherence — CRITICAL','Anticoagulant taken Y/N','New neurological symptoms flag'] },
+  { keywords: ['hypertensive heart disease','i11'], label: 'Hypertensive Heart Disease', icd10: 'I11.x', devices: { bp_cuff: 'HIGH', weight_scale: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['BP medication adherence','Daily weight','Symptom log'] },
+  { keywords: ['pulmonary hypertension','pah','i27','cor pulmonale'], label: 'Pulmonary Hypertension', icd10: 'I27.x', devices: { pulse_ox: 'HIGH', weight_scale: 'HIGH', bp_cuff: 'MEDIUM' }, programs: ['rpm','rtm','cccm'], ccm_condition: true, rtm_items: ['Dyspnea score daily','Medication adherence','Daily weight'] },
+  { keywords: ['type 2 diabetes','t2dm','dm2','diabetes mellitus type 2','e11','non-insulin dependent','adult onset diabetes'], label: 'Type 2 Diabetes Mellitus', icd10: 'E11.x', devices: { weight_scale: 'HIGH', bp_cuff: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Medication taken Y/N (metformin, GLP-1, insulin)','Meals logged','Hypoglycemia events log','Activity log'] },
+  { keywords: ['type 1 diabetes','t1dm','dm1','diabetes mellitus type 1','e10','insulin dependent diabetes','juvenile diabetes'], label: 'Type 1 Diabetes Mellitus', icd10: 'E10.x', devices: { weight_scale: 'HIGH', bp_cuff: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Insulin taken Y/N (URGENT)','Hypoglycemia events (time + severity)','Daily weight','BP log'] },
+  { keywords: ['hyperlipidemia','dyslipidemia','high cholesterol','elevated cholesterol','e78','hypercholesterolemia'], label: 'Hyperlipidemia / Dyslipidemia', icd10: 'E78.x', devices: {}, programs: ['rtm','ccm'], ccm_condition: true, rtm_items: ['Statin medication adherence','Muscle pain log (statin myopathy)'] },
+  { keywords: ['obesity','obese','e66','morbid obesity','weight management'], label: 'Obesity / Weight Management', icd10: 'E66.x', devices: { weight_scale: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Weekly weight trend','Daily activity log','GLP-1 medication adherence if prescribed','Calorie/meal log'] },
+  { keywords: ['chronic kidney disease','ckd stage 1','ckd stage 2','n18.1','n18.2','ckd g1','ckd g2','early ckd'], label: 'CKD Stage 1–2', icd10: 'N18.1–N18.2', devices: { bp_cuff: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['BP medication adherence','Dietary sodium log','Medication taken Y/N'] },
+  { keywords: ['ckd stage 3','ckd g3','n18.3','moderate ckd'], label: 'CKD Stage 3', icd10: 'N18.3', devices: { bp_cuff: 'HIGH', weight_scale: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Daily BP entry','Daily weight','Dietary adherence (sodium, potassium, phosphorus)','Medication taken Y/N'] },
+  { keywords: ['ckd stage 4','ckd g4','n18.4','severe ckd','pre-dialysis','advanced ckd'], label: 'CKD Stage 4', icd10: 'N18.4', devices: { bp_cuff: 'URGENT', weight_scale: 'URGENT' }, programs: ['rpm','rtm','cccm'], ccm_condition: true, rtm_items: ['Daily weight — safety tool','Daily BP (AM + PM)','Dietary restriction compliance (Na, K, Phos)','Phosphate binder WITH meals Y/N','Medication taken Y/N'] },
+  { keywords: ['ckd stage 5','ckd g5','n18.5','esrd','end stage renal','end-stage renal','dialysis','hemodialysis','peritoneal dialysis','n18.6','kidney failure'], label: 'ESRD / Dialysis', icd10: 'N18.5–N18.6', devices: { weight_scale: 'URGENT', bp_cuff: 'URGENT' }, programs: ['rpm','rtm','cccm'], ccm_condition: true, rtm_items: ['Daily weight — >2 kg gain = ALERT','Fluid restriction compliance','Dietary adherence (sodium, potassium, phosphorus)','Pre-dialysis symptom log'] },
+  { keywords: ['kidney transplant','renal transplant','post-transplant','z94.0','transplant status'], label: 'Kidney Transplant (Post)', icd10: 'Z94.0', devices: { bp_cuff: 'HIGH', weight_scale: 'HIGH' }, programs: ['rpm','rtm','pcm'], ccm_condition: true, rtm_items: ['Tacrolimus/mycophenolate at EXACT TIME Y/N — ZERO missed doses','Daily BP','Daily weight','Fever/infection symptom log'] },
+  { keywords: ['kidney stone','nephrolithiasis','renal calculus','n20','urolithiasis'], label: 'Kidney Stone Prevention', icd10: 'N20.x', devices: { weight_scale: 'MEDIUM' }, programs: ['rtm','ccm'], ccm_condition: true, rtm_items: ['Daily fluid intake log (>2.5L/day goal)','Dietary restriction adherence','Medication taken Y/N (potassium citrate)'] },
+  { keywords: ['copd','chronic obstructive pulmonary','j44','emphysema','chronic bronchitis','gold 2','gold 3','gold 4'], label: 'COPD', icd10: 'J44.x', devices: { pulse_ox: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Inhaler taken Y/N (ICS, LABA, LAMA)','Rescue inhaler use — alert if >4x/day','Daily dyspnea score (mMRC)','Exacerbation-free interval tracking'] },
+  { keywords: ['asthma','j45','reactive airway','bronchospasm','severe asthma'], label: 'Asthma', icd10: 'J45.x', devices: { pulse_ox: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['Controller inhaler adherence','Rescue inhaler frequency per day','Asthma Control Test (ACT) score','Trigger avoidance log'] },
+  { keywords: ['sleep apnea','osa','obstructive sleep apnea','g47.33','cpap','sleep disordered breathing'], label: 'Obstructive Sleep Apnea', icd10: 'G47.33', devices: { pulse_ox: 'HIGH' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['CPAP worn Y/N (hours/night)','Daytime sleepiness score (Epworth)','Symptom improvement score'] },
+  { keywords: ['pulmonary fibrosis','ipf','idiopathic pulmonary fibrosis','j84','interstitial lung','ild'], label: 'Pulmonary Fibrosis / ILD', icd10: 'J84.x', devices: { pulse_ox: 'HIGH', weight_scale: 'HIGH' }, programs: ['rpm','rtm','cccm'], ccm_condition: true, rtm_items: ['Antifibrotic medication adherence','GI symptom tracking (nausea/diarrhea 0-10)','O2 hours per day','Functional status decline log'] },
+  { keywords: ['home oxygen','supplemental oxygen','home o2','oxygen therapy','j96','chronic respiratory failure','hypoxemia'], label: 'Chronic Respiratory Failure / Home O2', icd10: 'J96.x', devices: { pulse_ox: 'URGENT' }, programs: ['rpm','rtm','ccm'], ccm_condition: true, rtm_items: ['O2 hours worn per day','SpO2 at rest and with exertion','Dyspnea symptom log'] },
+  { keywords: ['depression','major depressive disorder','mdd','f32','f33','depressive disorder','dysthymia'], label: 'Depression / MDD', icd10: 'F32.x / F33.x', devices: { bp_cuff: 'MEDIUM' }, programs: ['cocm','rtm','ccm'], ccm_condition: true, behavioral: true, rtm_items: ['Antidepressant taken Y/N','Daily mood score (PHQ-9 or 1–10)','Sleep hours','Activity completed Y/N'] },
+  { keywords: ['anxiety','gad','generalized anxiety','f41','anxiety disorder','panic disorder'], label: 'Generalized Anxiety Disorder', icd10: 'F41.x', devices: {}, programs: ['cocm','rtm','ccm'], ccm_condition: true, behavioral: true, rtm_items: ['SSRI/SNRI taken Y/N','Weekly GAD-7 score','Daily anxiety level (0-10)','Sleep quality score'] },
+  { keywords: ['ptsd','post-traumatic','post traumatic stress','f43'], label: 'PTSD', icd10: 'F43.10', devices: {}, programs: ['cocm','rtm'], ccm_condition: true, behavioral: true, rtm_items: ['Medication adherence','PTSD symptom tracking (PCL-5)','Sleep quality log'] },
+  { keywords: ['alcohol use disorder','aud','alcoholism','f10','alcohol abuse','alcohol dependence'], label: 'Alcohol Use Disorder', icd10: 'F10.x', devices: {}, programs: ['cocm','rtm'], ccm_condition: true, behavioral: true, rtm_items: ['Daily alcohol use log','Craving tracking (0-10)','Medication taken Y/N (if on MAT)'] },
+  { keywords: ['opioid use disorder','oud','opioid dependence','f11','suboxone','buprenorphine','naltrexone'], label: 'Opioid Use Disorder', icd10: 'F11.20', devices: { pulse_ox: 'HIGH' }, programs: ['cocm','rtm','ccm'], ccm_condition: true, behavioral: true, rtm_items: ['MAT medication adherence','Substance use log','Overnight SpO2 monitoring'] },
+  { keywords: ['bipolar','bipolar disorder','f31','manic','mania'], label: 'Bipolar Disorder', icd10: 'F31.x', devices: {}, programs: ['cocm','rtm'], ccm_condition: true, behavioral: true, rtm_items: ['Mood stabilizer taken Y/N','Mood tracking log','Sleep quality'] },
+  { keywords: ['dementia','alzheimer','f03','g30','cognitive impairment','cognitive decline','memory loss','alzheimers'], label: 'Dementia / Alzheimer\'s', icd10: 'F03.x / G30.x', devices: {}, programs: ['rtm','ccm'], ccm_condition: true, rtm_items: ['Caregiver-reported cognitive status log','Medication given Y/N (caregiver-administered)','Fall risk log'] },
+  { keywords: ['mild cognitive impairment','mci','f06.70','memory concerns','brain fog'], label: 'Mild Cognitive Impairment', icd10: 'F06.70', devices: {}, programs: ['rtm','ccm'], ccm_condition: true, rtm_items: ['Caregiver cognitive status log','Medication adherence log'] },
+  { keywords: ['chronic pain','fibromyalgia','musculoskeletal pain','osteoarthritis','back pain','g89','m15','m79'], label: 'Chronic Pain / Osteoarthritis', icd10: 'G89.x', devices: {}, programs: ['rtm','ccm'], ccm_condition: true, rtm_items: ['Daily NRS pain score (0-10)','Functional activity level','Medication taken as directed Y/N'] },
+  { keywords: ['tobacco','smoking','nicotine','f17','smoker','cigarettes','tobacco use'], label: 'Tobacco Use / Cessation', icd10: 'F17.x', devices: {}, programs: ['rtm','ccm'], ccm_condition: true, rtm_items: ['Cessation medication adherence','Cigarettes per day','Craving level 0-10'] },
+];
+
+const medicationRules = [
+  { keywords: ['lisinopril','enalapril','benazepril','ramipril','quinapril','captopril','fosinopril','ace inhibitor'], label: 'ACE Inhibitor', devices: { bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['BP medication taken Y/N','Symptom log (dizziness, cough)'] },
+  { keywords: ['losartan','valsartan','olmesartan','irbesartan','candesartan','telmisartan','arb'], label: 'ARB', devices: { bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['BP medication taken Y/N','Morning trough BP'] },
+  { keywords: ['amlodipine','diltiazem','nifedipine','verapamil','felodipine','calcium channel blocker','ccb'], label: 'Calcium Channel Blocker', devices: { bp_cuff: 'HIGH', weight_scale: 'MEDIUM' }, programs: ['rpm','rtm'], rtm_items: ['Medication adherence','Edema symptom log'] },
+  { keywords: ['chlorthalidone','hctz','hydrochlorothiazide','indapamide','thiazide'], label: 'Thiazide Diuretic', devices: { bp_cuff: 'HIGH', weight_scale: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['Morning weight before eating','AM BP trough'] },
+  { keywords: ['furosemide','torsemide','bumetanide','lasix','loop diuretic'], label: 'Loop Diuretic', devices: { weight_scale: 'URGENT', bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['Morning weight (fasted, post-void) — PRIMARY','Dyspnea and leg swelling log','Fluid intake awareness'] },
+  { keywords: ['spironolactone','eplerenone'], label: 'Mineralocorticoid Antagonist', devices: { weight_scale: 'HIGH', bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['Daily weight','BP monitoring','Electrolyte symptom log'] },
+  { keywords: ['metoprolol','carvedilol','atenolol','bisoprolol','labetalol','beta blocker','beta-blocker'], label: 'Beta-Blocker', devices: { bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['Morning trough BP','Fatigue and activity tolerance log','Medication taken Y/N'] },
+  { keywords: ['metformin','glucophage'], label: 'Metformin', devices: { weight_scale: 'MEDIUM' }, programs: ['rtm'], rtm_items: ['Medication taken Y/N','GI symptom log (nausea, diarrhea)','Activity and diet adherence'] },
+  { keywords: ['glipizide','glimepiride','glyburide','sulfonylurea'], label: 'Sulfonylurea', devices: { bp_cuff: 'HIGH', weight_scale: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['URGENT: Hypoglycemia episode log','Meal timing and skipped meal tracking','Daily medication confirmation'] },
+  { keywords: ['semaglutide','ozempic','wegovy','liraglutide','victoza','saxenda','dulaglutide','trulicity','exenatide','glp-1','glp1'], label: 'GLP-1 Agonist', devices: { weight_scale: 'URGENT', bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['Weekly weight trend (therapeutic response)','GI tolerance log (nausea, diarrhea)','Injection adherence'] },
+  { keywords: ['empagliflozin','jardiance','dapagliflozin','farxiga','canagliflozin','invokana','sglt-2','sglt2'], label: 'SGLT-2 Inhibitor', devices: { bp_cuff: 'HIGH', weight_scale: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['Morning BP (hypotension risk when starting)','Daily weight','Hydration status log','Medication adherence'] },
+  { keywords: ['insulin','lantus','basaglar','humalog','novolog','nph','glargine','aspart','lispro','detemir','levemir','tresiba'], label: 'Insulin', devices: { weight_scale: 'HIGH', bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['URGENT: Insulin taken Y/N daily','Hypoglycemia events (time + severity)','Morning fasting weight'] },
+  { keywords: ['atorvastatin','rosuvastatin','simvastatin','pravastatin','lovastatin','lipitor','crestor','zocor','statin'], label: 'Statin', devices: {}, programs: ['rtm'], rtm_items: ['Medication adherence (high non-adherence rates)','Fatigue or muscle pain log'] },
+  { keywords: ['warfarin','coumadin','apixaban','eliquis','rivaroxaban','xarelto','dabigatran','pradaxa','anticoagulant','blood thinner'], label: 'Anticoagulant', devices: { bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['Medication taken Y/N — CRITICAL (missed doses = stroke risk)','Morning and evening BP'] },
+  { keywords: ['albuterol','proair','ventolin','levalbuterol','saba','rescue inhaler'], label: 'SABA Rescue Inhaler', devices: { pulse_ox: 'HIGH' }, programs: ['rtm'], rtm_items: ['Rescue inhaler use — ALERT if >4x/day or daily use >3 days','Daily symptom log'] },
+  { keywords: ['fluticasone','budesonide','beclomethasone','mometasone','ics','inhaled corticosteroid','flovent','pulmicort','qvar'], label: 'Inhaled Corticosteroid (ICS)', devices: { pulse_ox: 'HIGH' }, programs: ['rtm'], rtm_items: ['ICS taken Y/N — most important COPD/asthma adherence variable'] },
+  { keywords: ['advair','symbicort','breo','dulera','trelegy','ics/laba','combination inhaler','fluticasone/salmeterol','budesonide/formoterol'], label: 'ICS/LABA Combination Inhaler', devices: { pulse_ox: 'HIGH' }, programs: ['rtm'], rtm_items: ['Combination inhaler taken Y/N','Symptom response log','Rescue inhaler use frequency'] },
+  { keywords: ['tiotropium','spiriva','umeclidinium','incruse','aclidinium','lama','long-acting muscarinic','anoro','stiolto'], label: 'LAMA Bronchodilator', devices: { pulse_ox: 'HIGH' }, programs: ['rtm'], rtm_items: ['Once-daily adherence log','Dyspnea score pre/post initiation'] },
+  { keywords: ['nintedanib','ofev','pirfenidone','esbriet','antifibrotic'], label: 'Antifibrotic Agent (IPF)', devices: { pulse_ox: 'HIGH', weight_scale: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['Medication taken as directed','GI symptom tracking (nausea/diarrhea 0-10)','Weight daily for nutritional status'] },
+  { keywords: ['mepolizumab','nucala','benralizumab','fasenra','dupilumab','dupixent','omalizumab','xolair','biologic asthma'], label: 'Asthma Biologic', devices: { pulse_ox: 'MEDIUM' }, programs: ['rtm','ccm'], rtm_items: ['Daily symptom score between injections','Rescue inhaler frequency','Asthma Control Test (ACT) score'] },
+  { keywords: ['sertraline','zoloft','fluoxetine','prozac','escitalopram','lexapro','citalopram','paroxetine','ssri','snri','duloxetine','cymbalta','venlafaxine','effexor'], label: 'SSRI/SNRI Antidepressant', devices: { bp_cuff: 'HIGH' }, programs: ['rtm','cocm'], behavioral: true, rtm_items: ['Mood score tracking (PHQ-9)','Medication taken Y/N','Sleep quality log','Morning BP (SNRIs elevate BP)'] },
+  { keywords: ['amitriptyline','nortriptyline','desipramine','tricyclic','tca'], label: 'TCA Antidepressant', devices: { bp_cuff: 'HIGH' }, programs: ['rtm'], rtm_items: ['Mood and pain tracking','Fall risk log','Morning trough BP'] },
+  { keywords: ['oxycodone','hydrocodone','tramadol','codeine','morphine','fentanyl','opioid','narcotic','dilaudid','hydromorphone'], label: 'Opioid (Chronic Pain)', devices: { pulse_ox: 'URGENT' }, programs: ['rpm','rtm'], rtm_items: ['Daily NRS pain score','Medication taken as directed Y/N','Functional activity level','Constipation log'] },
+  { keywords: ['sevelamer','renvela','calcium carbonate','lanthanum','fosrenol','phosphate binder'], label: 'Phosphate Binder', devices: {}, programs: ['rtm'], rtm_items: ['URGENT: Medication taken WITH meal (not just daily) — timing is critical','Phosphorus dietary log'] },
+  { keywords: ['tacrolimus','prograf','cyclosporine','mycophenolate','cellcept','calcineurin inhibitor','anti-rejection','immunosuppressant'], label: 'Calcineurin Inhibitor / Anti-Rejection', devices: { bp_cuff: 'HIGH' }, programs: ['rpm','rtm'], rtm_items: ['URGENT: Medication taken at EXACT TIME Y/N — zero tolerance for missed doses','Daily BP'] },
+  { keywords: ['patiromer','veltassa','lokelma','sodium zirconium','potassium binder'], label: 'Potassium Binder', devices: { bp_cuff: 'MEDIUM' }, programs: ['rtm'], rtm_items: ['URGENT: Medication taken Y/N','Symptom log (palpitations, weakness = hyperkalemia sign)'] },
+  { keywords: ['donepezil','aricept','memantine','namenda','rivastigmine','exelon'], label: 'Alzheimer\'s / Dementia Medication', devices: {}, programs: ['rtm'], rtm_items: ['Medication given Y/N (caregiver-administered)','Caregiver-reported cognitive status log'] },
+];
+
+// ─────────────────────────────────────────────
+// ENGINE
+// ─────────────────────────────────────────────
+
+function normText(s) { return s.toLowerCase().replace(/[^a-z0-9\s\-\.\/]/g,' ').replace(/\s+/g,' ').trim(); }
+function findMatches(text, rules) { var n = normText(text); return rules.filter(function(r){ return r.keywords.some(function(k){ return n.includes(normText(k)); }); }); }
+
+function checkEligibility() {
+  try {
+  const dxText = document.getElementById('diagnoses').value;
+  const rxText = document.getElementById('medications').value;
+  if (!dxText.trim() && !rxText.trim()) { alert('Please enter at least one diagnosis or medication.'); return; }
+
+  const mDx = findMatches(dxText, diagnosisRules);
+  const mRx = findMatches(rxText, medicationRules);
+  const el = document.getElementById('results');
+  el.style.display = 'block';
+
+  if (!mDx.length && !mRx.length) {
+    el.innerHTML = `<div class="no-match"><div class="icon">🔍</div><h3>No matches found</h3><p>Try entering diagnoses using common terms like "hypertension", "COPD", "diabetes", or ICD-10 codes (I10, E11.9). For medications, use generic names like "lisinopril", "metformin", or brand names like "Ozempic".</p></div>`;
+    return;
+  }
+
+  const prio = { URGENT:3, HIGH:2, MEDIUM:1 };
+  const devs = { bp_cuff: null, weight_scale: null, pulse_ox: null };
+  const rtm  = new Set();
+  const prog = new Set();
+  let   cond = 0, beh = false;
+  const dxLabels = [], rxLabels = [];
+
+  mDx.forEach(r => {
+    dxLabels.push({ label: r.label, icd10: r.icd10 });
+    if (r.ccm_condition) cond++;
+    if (r.behavioral) beh = true;
+    Object.entries(r.devices||{}).forEach(([d,p]) => { if (!devs[d]||prio[p]>prio[devs[d]]) devs[d]=p; });
+    (r.programs||[]).forEach(p=>prog.add(p));
+    (r.rtm_items||[]).forEach(i=>rtm.add(i));
+  });
+  mRx.forEach(r => {
+    rxLabels.push(r.label);
+    if (r.behavioral) beh = true;
+    Object.entries(r.devices||{}).forEach(([d,p]) => { if (!devs[d]||prio[p]>prio[devs[d]]) devs[d]=p; });
+    (r.programs||[]).forEach(p=>prog.add(p));
+    (r.rtm_items||[]).forEach(i=>rtm.add(i));
+  });
+
+  if (cond >= 2) prog.add('ccm');
+  if (cond >= 3) prog.add('cccm');
+  if (beh)       prog.add('cocm');
+  if (Object.values(devs).some(v=>v)) prog.add('rpm');
+  if (rtm.size)  prog.add('rtm');
+
+  const pDefs = {
+    rpm:  { name:'Remote Patient Monitoring (RPM)',         cpt:'99453, 99454, 99457, 99458',  badge:'pb-rpm',  bl:'RPM',  desc:'Physiological device data transmitted to care team', eligible: Object.values(devs).some(v=>v) },
+    rtm:  { name:'Remote Therapeutic Monitoring (RTM)',     cpt:'98975, 98976, 98980, 98981',  badge:'pb-rtm',  bl:'RTM',  desc:'Medication adherence, symptoms & lifestyle tracking', eligible: rtm.size>0 },
+    ccm:  { name:'Chronic Care Management (CCM)',           cpt:'99490, 99439',                badge:'pb-ccm',  bl:'CCM',  desc:'2+ chronic conditions — 20+ min/month care coordination', eligible: cond>=2 },
+    pcm:  { name:'Principal Care Management (PCM)',         cpt:'99424–99427',                 badge:'pb-pcm',  bl:'PCM',  desc:'Single high-complexity condition — 30+ min/month', eligible: cond===1&&prog.has('rpm') },
+    cccm: { name:'Complex Chronic Care Management (CCCM)', cpt:'99487, 99489',                badge:'pb-cccm', bl:'CCCM', desc:'3+ high-complexity conditions — 60+ min/month', eligible: cond>=3 },
+    cocm: { name:'Collaborative Care Management (CoCM)',   cpt:'99492, 99493, 99494',         badge:'pb-cocm', bl:'CoCM', desc:'Behavioral health with psychiatric consultant involvement', eligible: beh }
+  };
+
+  const dDefs = {
+    bp_cuff:      { name:'Blood Pressure Cuff',  icon:'🩺', timing:'Morning before first dose (6–9 AM trough)' },
+    weight_scale: { name:'Weight Scale',          icon:'⚖️',  timing:'Morning upon waking — after voiding, before eating' },
+    pulse_ox:     { name:'Pulse Oximeter',        icon:'💫', timing:'Overnight continuous (10 PM – 6 AM); spot checks with exertion' }
+  };
+
+  const eligDev = Object.values(devs).filter(Boolean).length;
+  const eligProg = Object.values(pDefs).filter(p=>p.eligible).length;
+
+  let h = '';
+
+  // Tags
+  h += '<div class="tag-row">';
+  dxLabels.forEach(function(d) { h += '<span class="tag tag-dx">&#129706; ' + d.label + ' <span style="opacity:.6;font-size:10px;">' + d.icd10 + '</span></span>'; });
+  rxLabels.forEach(function(r) { h += '<span class="tag tag-rx">&#128138; ' + r + '</span>'; });
+  h += '</div>';
+
+  // Stats
+  h += '<div class="summary-grid">'
+     + '<div class="stat-card"><div class="num num-navy">' + (mDx.length+mRx.length) + '</div><div class="lbl">Matches Found</div></div>'
+     + '<div class="stat-card"><div class="num num-teal">' + eligDev + '</div><div class="lbl">Devices Indicated</div></div>'
+     + '<div class="stat-card"><div class="num num-green">' + eligProg + '</div><div class="lbl">Programs Eligible</div></div>'
+     + '<div class="stat-card"><div class="num num-amber">' + cond + '</div><div class="lbl">Chronic Conditions</div></div>'
+     + '</div>';
+
+  // Devices
+  h += '<div class="section-header"><h3>RPM Devices</h3><div class="line"></div></div>';
+  h += '<div class="devices-grid">';
+  Object.entries(dDefs).forEach(([key,def]) => {
+    const p = devs[key];
+    const cls = p==='URGENT'?'on pri':p==='HIGH'?'on hi':p?'on':'';
+    const badgeCls = p==='URGENT'?'badge-urg':p==='HIGH'?'badge-high':p?'badge-med':'badge-not';
+    const badgeTxt = p?p+' PRIORITY':'Not Indicated';
+    const trigs = mDx.filter(function(r){return r.devices&&r.devices[key];}).map(function(r){return r.label;}).concat(mRx.filter(function(r){return r.devices&&r.devices[key];}).map(function(r){return r.label;}));
+    var trigHtml = trigs.map(function(t){return '<li>'+t+'</li>';}).join('');
+    var innerHtml = p ? ('<ul class="device-triggers">'+trigHtml+'</ul><div class="device-timing">&#9200; '+def.timing+'</div>') : '';
+    h += '<div class="device-card '+cls+'">'
+       + '<div class="device-emoji">'+def.icon+'</div>'
+       + '<div class="device-name">'+def.name+'</div>'
+       + '<div class="device-pri-badge '+badgeCls+'">'+badgeTxt+'</div>'
+       + innerHtml
+       + '</div>';
+  });
+  h += '</div>';
+
+  // Programs
+  h += '<div class="section-header"><h3>Program Eligibility</h3><div class="line"></div></div>';
+  h += '<div class="programs-grid">';
+  Object.entries(pDefs).forEach(([key,def]) => {
+    const reasons = [];
+    if (key==='rpm')  { Object.entries(devs).filter(([,v])=>v).forEach(([d])=>reasons.push(dDefs[d].name+' indicated')); }
+    if (key==='rtm')  { mDx.slice(0,3).forEach(function(r){reasons.push(r.label);}); if(mRx.length) reasons.push(mRx.length + ' medication trigger(s)'); }
+    if (key==='ccm')  { reasons.push(cond + ' qualifying chronic condition' + (cond!==1?'s':'')); if(cond<2) reasons.push('Needs 2+ qualifying conditions'); }
+    if (key==='pcm')  { reasons.push(cond===1?'Single high-complexity condition':'Requires exactly 1 dominant condition'); }
+    if (key==='cccm') { reasons.push(cond>=3 ? cond+' high-complexity conditions' : 'Needs 3+ conditions ('+cond+' found)'); }
+    if (key==='cocm') { mDx.filter(r=>r.behavioral).forEach(r=>reasons.push(r.label)); if(!beh) reasons.push('No behavioral health conditions detected'); }
+    var cardCls = def.eligible ? ('on' + (key==='cocm' ? ' bh' : '')) : '';
+    var reasonsHtml = reasons.slice(0,4).map(function(r){return '<li>'+r+'</li>';}).join('');
+    h += '<div class="program-card '+cardCls+'">'
+       + '<div><span class="prog-badge '+def.badge+'">'+def.bl+'</span></div>'
+       + '<div class="prog-name">'+def.name+'</div>'
+       + '<div class="prog-cpt">CPT: '+def.cpt+'</div>'
+       + '<div class="prog-desc">'+def.desc+'</div>'
+       + '<ul class="prog-reasons">'+reasonsHtml+'</ul>'
+       + '</div>';
+  });
+  h += '</div>';
+
+  // RTM targets
+  if (rtm.size) {
+    h += '<div class="rtm-section">'
+       + '<div class="section-header" style="margin-bottom:0"><h3>RTM Daily Monitoring Targets</h3><div class="line"></div></div>'
+       + '<div style="font-size:13px;color:var(--text-dim);margin-top:10px;margin-bottom:0;">Items to include in daily patient check-ins based on matched diagnoses and medications:</div>'
+       + '<div class="rtm-chips">';
+    rtm.forEach(function(i) {
+      var urg = /urgent|critical|alert|zero|exact time/i.test(i);
+      h += '<span class="chip ' + (urg ? 'urgent' : '') + '">' + i + '</span>';
+    });
+    h += '</div></div>';
+  }
+
+  h += '<div class="disclaimer"><strong>&#9888;&#65039; For Internal Monovo Staff Use Only.</strong> This tool is a decision-support aid based on Monovo clinical training materials. All program enrollments require provider authorization and documented medical necessity. Final eligibility determination must be confirmed with the supervising provider. Do not use for individual patient identification or as a substitute for clinical judgment.</div>';
+
+  el.innerHTML = h;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch(e) {
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').innerHTML = '<div class="no-match"><div class="icon">&#9888;</div><h3>Something went wrong</h3><p>' + e.message + '</p></div>';
+  }
+}
+
+function clearAll() {
+  document.getElementById('diagnoses').value = '';
+  document.getElementById('medications').value = '';
+  var el = document.getElementById('results');
+  el.style.display = 'none';
+  el.innerHTML = '';
+}
+</script>
+</body>
+</html>
